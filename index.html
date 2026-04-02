@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AugMend — LinkedIn Weekly Brief</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f7f5;
+    --bg3: #f0efe9;
+    --text: #1a1a18;
+    --text2: #6b6b65;
+    --text3: #9c9a92;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.2);
+    --teal: #085041;
+    --teal-bg: #e1f5ee;
+    --blue: #0C447C;
+    --blue-bg: #E6F1FB;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252523;
+      --bg3: #2e2e2b;
+      --text: #e8e6de;
+      --text2: #a8a69e;
+      --text3: #6b6965;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --teal: #9FE1CB;
+      --teal-bg: #085041;
+      --blue: #B5D4F4;
+      --blue-bg: #0C447C;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .container { max-width: 680px; margin: 0 auto; }
+
+  header { margin-bottom: 2rem; }
+  .wordmark { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+  .page-title { font-size: 22px; font-weight: 500; color: var(--text); }
+  .page-sub { font-size: 14px; color: var(--text2); margin-top: 4px; }
+
+  .steps { display: flex; align-items: center; gap: 6px; margin-bottom: 2rem; }
+  .step { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text3); }
+  .step.active { color: var(--text); }
+  .step.done { color: var(--teal); }
+  .step-num { width: 20px; height: 20px; border-radius: 50%; border: 0.5px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+  .step.active .step-num { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .step.done .step-num { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .step-line { flex: 1; height: 0.5px; background: var(--border); }
+
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .sec { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 1rem; }
+  .lbl { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; display: block; }
+  .hint { font-size: 12px; color: var(--text2); margin-bottom: 6px; line-height: 1.5; }
+  .fg { margin-bottom: 1rem; }
+  .fg:last-child { margin-bottom: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+
+  textarea, input[type="text"], input[type="email"], select {
+    width: 100%; font-family: inherit; font-size: 13px;
+    color: var(--text); background: var(--bg);
+    border: 0.5px solid var(--border2); border-radius: var(--radius);
+    padding: 8px 12px; resize: vertical; line-height: 1.6;
+    transition: border-color 0.15s;
+    -webkit-appearance: none; appearance: none;
+  }
+  textarea:focus, input:focus, select:focus { outline: none; border-color: var(--text2); }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; cursor: pointer; }
+
+  .btn-primary { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; padding: 10px 22px; border: none; border-radius: var(--radius); background: var(--text); color: var(--bg); cursor: pointer; transition: opacity 0.15s; font-family: inherit; }
+  .btn-primary:hover { opacity: 0.82; }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-secondary { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; padding: 9px 18px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: transparent; color: var(--text2); cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .btn-secondary:hover { color: var(--text); border-color: var(--text2); }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .brief-output { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.25rem; font-size: 13px; color: var(--text); line-height: 1.8; white-space: pre-wrap; font-family: 'Courier New', Courier, monospace; margin-bottom: 1rem; }
+
+  .copy-btn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .copied-badge { font-size: 12px; color: #1D9E75; font-weight: 500; display: none; }
+  .copied-badge.show { display: inline; }
+
+  .instruction-box { background: var(--blue-bg); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+  .instruction-box p { font-size: 13px; color: var(--blue); line-height: 1.6; }
+  .instruction-box strong { font-weight: 600; }
+
+  .post-box { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .post-box-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 10px; }
+
+  .action-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 1rem; }
+  .status-msg { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 7px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
+  .dot.spin { background: #1D9E75; animation: pulse 1.2s infinite; }
+  .dot.ok { background: #1D9E75; }
+  .dot.err { background: #E24B4A; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+  .done-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 5px 14px; border-radius: 20px; background: var(--teal-bg); color: var(--teal); margin-bottom: 1.25rem; }
+
+  .post-done-text { font-size: 13px; color: var(--text); line-height: 1.7; white-space: pre-wrap; }
+  .analytics-note { font-size: 12px; color: var(--text3); font-style: italic; margin-top: 1rem; line-height: 1.6; padding-top: 1rem; border-top: 0.5px solid var(--border); }
+
+  .week-pill { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; background: var(--bg2); border: 0.5px solid var(--border); color: var(--text2); margin-left: 10px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="wordmark">AugMend Health</div>
+    <div class="page-title">LinkedIn weekly brief <span class="week-pill" id="week-pill">—</span></div>
+    <div class="page-sub">Fill in, copy to Claude, paste approved posts, send to inbox.</div>
+  </header>
+
+  <div class="steps" id="steps">
+    <div class="step active" id="s1"><div class="step-num">1</div>Fill brief</div>
+    <div class="step-line"></div>
+    <div class="step" id="s2"><div class="step-num">2</div>Copy &amp; draft in Claude</div>
+    <div class="step-line"></div>
+    <div class="step" id="s3"><div class="step-num">3</div>Paste &amp; send</div>
+  </div>
+
+  <!-- SCREEN 1: Brief form -->
+  <div id="screen-brief" class="screen active">
+
+    <div class="card">
+      <div class="sec">Delivery</div>
+      <div class="grid2">
+        <div class="fg" style="margin-bottom:0">
+          <label class="lbl">Send to</label>
+          <input type="email" id="email" placeholder="your@email.com"/>
+        </div>
+        <div class="fg" style="margin-bottom:0">
+          <label class="lbl">Week of</label>
+          <input type="text" id="weekof" placeholder="e.g. Apr 7, 2026" oninput="document.getElementById('week-pill').textContent=this.value||'—'"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec">Post 1 — Monday</div>
+      <div class="fg">
+        <label class="lbl">Angle</label>
+        <div class="hint">A specific point of view — sharp enough that someone could disagree with it.</div>
+        <textarea id="p1a" rows="2" placeholder="e.g. The 1-to-10 pain scale captures almost nothing about what chronic pain patients actually experience."></textarea>
+      </div>
+      <div class="grid2">
+        <div class="fg" style="margin-bottom:0">
+          <label class="lbl">Audience lens</label>
+          <select id="p1l">
+            <option value="">— select —</option>
+            <option>Patient</option>
+            <option>Clinician</option>
+            <option>Researcher</option>
+            <option>Field / system</option>
+            <option>Mission / founder</option>
+          </select>
+        </div>
+        <div class="fg" style="margin-bottom:0">
+          <label class="lbl">Belief anchor</label>
+          <select id="p1b">
+            <option value="">— select —</option>
+            <option>1 — Chronic pain is invisible</option>
+            <option>2 — The conversation is the missing intervention</option>
+            <option>3 — The biopsychosocial model is the future</option>
+            <option>4 — This problem is solvable</option>
+            <option>5 — The people in the system are trying</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:12px;margin-bottom:0">
+        <label class="lbl">Tone note <span style="font-weight:400;color:var(--text3)">(optional)</span></label>
+        <input type="text" id="p1t" placeholder="e.g. observational, data-led, warmer than usual"/>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec">Post 2 — Thursday</div>
+      <div class="fg">
+        <label class="lbl">Angle</label>
+        <div class="hint">Different from Monday — vary the lens and belief if possible.</div>
+        <textarea id="p2a" rows="2" placeholder="e.g. The 8,736 hours a year a clinician never sees — pain lives outside the appointment."></textarea>
+      </div>
+      <div class="grid2">
+        <div class="fg" style="margin-bottom:0">
+          <label class="lbl">Audience lens</label>
+          <select id="p2l">
+            <option value="">— select —</option>
+            <option>Patient</option>
+            <option>Clinician</option>
+            <option>Researcher</option>
+            <option>Field / system</option>
+            <option>Mission / founder</option>
+          </select>
+        </div>
+        <div class="fg" style="margin-bottom:0">
+          <label class="lbl">Belief anchor</label>
+          <select id="p2b">
+            <option value="">— select —</option>
+            <option>1 — Chronic pain is invisible</option>
+            <option>2 — The conversation is the missing intervention</option>
+            <option>3 — The biopsychosocial model is the future</option>
+            <option>4 — This problem is solvable</option>
+            <option>5 — The people in the system are trying</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:12px;margin-bottom:0">
+        <label class="lbl">Tone note <span style="font-weight:400;color:var(--text3)">(optional)</span></label>
+        <input type="text" id="p2t" placeholder="e.g. observational, data-led, warmer than usual"/>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec">Live signals <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px">(optional — week 7+)</span></div>
+      <textarea id="signals" rows="3" placeholder="Paste raw notes — trial milestones, site visits, papers, clinical moments. Claude finds the story."></textarea>
+    </div>
+
+    <div class="card">
+      <div class="sec">Week-level notes <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px">(optional)</span></div>
+      <div class="fg">
+        <label class="lbl">Beliefs used last week</label>
+        <input type="text" id="prevb" placeholder="e.g. Belief 1 (Monday), Belief 5 (Thursday)"/>
+      </div>
+      <div class="fg" style="margin-bottom:0">
+        <label class="lbl">What resonated or underperformed</label>
+        <input type="text" id="perf" placeholder="e.g. Thursday's clinician post got 3x engagement"/>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="generateBrief()">Generate brief →</button>
+  </div>
+
+  <!-- SCREEN 2: Copy & draft -->
+  <div id="screen-copy" class="screen">
+
+    <div class="instruction-box">
+      <p><strong>Step 2:</strong> Copy the brief below, open Claude.ai, paste it and ask Claude to draft both LinkedIn posts. Once you're happy with the posts, come back here, paste the approved text into Step 3, and send to your inbox.</p>
+    </div>
+
+    <div class="brief-output" id="brief-output"></div>
+
+    <div class="copy-btn-row">
+      <button class="btn-primary" onclick="copyBrief()">Copy brief</button>
+      <span class="copied-badge" id="copied-badge">Copied to clipboard</span>
+      <button class="btn-secondary" onclick="goTo('screen-brief', 1)">Edit brief</button>
+    </div>
+
+    <button class="btn-primary" onclick="goTo('screen-send', 3)" style="background:transparent;color:var(--text);border:0.5px solid var(--border2);margin-top:0.5rem;">Posts approved — paste &amp; send →</button>
+  </div>
+
+  <!-- SCREEN 3: Paste & send -->
+  <div id="screen-send" class="screen">
+
+    <div class="card">
+      <div class="sec">Post 1 — Monday (approved)</div>
+      <textarea id="approved1" rows="9" placeholder="Paste the approved Monday post here..."></textarea>
+      <div style="margin-top:8px;">
+        <input type="text" id="meta1" placeholder="Hashtags + visual note (optional)"/>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec">Post 2 — Thursday (approved)</div>
+      <textarea id="approved2" rows="9" placeholder="Paste the approved Thursday post here..."></textarea>
+      <div style="margin-top:8px;">
+        <input type="text" id="meta2" placeholder="Hashtags + visual note (optional)"/>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-primary" onclick="sendEmail()" id="send-btn">Send to inbox</button>
+      <button class="btn-secondary" onclick="goTo('screen-copy', 2)">Back</button>
+      <div class="status-msg" id="send-status" style="display:none;">
+        <div class="dot spin" id="send-dot"></div>
+        <span id="send-text"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: Done -->
+  <div id="screen-done" class="screen">
+    <div class="card">
+      <div class="done-badge" id="done-badge">Sent</div>
+      <div class="post-box">
+        <div class="post-box-label">Post 1 — Monday</div>
+        <div class="post-done-text" id="done1"></div>
+      </div>
+      <div class="post-box">
+        <div class="post-box-label">Post 2 — Thursday</div>
+        <div class="post-done-text" id="done2"></div>
+      </div>
+      <div class="analytics-note">After 7 days: log impressions, engagement rate, reactions, comments, and shares from LinkedIn Analytics into next week's brief.</div>
+      <div style="margin-top:1.25rem;">
+        <button class="btn-secondary" onclick="reset()">New brief</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function g(id){ return document.getElementById(id); }
+const SCREENS = ['screen-brief','screen-copy','screen-send','screen-done'];
+
+function goTo(screenId, step){
+  SCREENS.forEach(s => g(s).classList.remove('active'));
+  g(screenId).classList.add('active');
+  ['s1','s2','s3'].forEach((s,i)=>{
+    const el = g(s);
+    el.classList.remove('active','done');
+    if(i+1 < step) el.classList.add('done');
+    if(i+1 === step) el.classList.add('active');
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function v(id){ return g(id).value.trim(); }
+
+function generateBrief(){
+  const lines = [
+    'WEEKLY BRIEF — AugMend Health LinkedIn',
+    'Week of: ' + (v('weekof') || 'unspecified'),
+    'Send to: ' + (v('email') || 'not specified'),
+    '',
+    'POST 1 — MONDAY',
+    'Angle: ' + (v('p1a') || '(not filled)'),
+    'Audience lens: ' + (v('p1l') || '(not selected)'),
+    'Belief anchor: ' + (v('p1b') || '(not selected)'),
+    'Tone note: ' + (v('p1t') || 'none'),
+    '',
+    'POST 2 — THURSDAY',
+    'Angle: ' + (v('p2a') || '(not filled)'),
+    'Audience lens: ' + (v('p2l') || '(not selected)'),
+    'Belief anchor: ' + (v('p2b') || '(not selected)'),
+    'Tone note: ' + (v('p2t') || 'none'),
+    '',
+    'LIVE SIGNALS THIS WEEK:',
+    v('signals') || 'None — base narrative phase.',
+    '',
+    'WEEK-LEVEL NOTES:',
+    'Beliefs last week: ' + (v('prevb') || 'not specified'),
+    'Performance note: ' + (v('perf') || 'none'),
+    '',
+    '──────────────────────────────',
+    'Please draft both LinkedIn posts following the AugMend LinkedIn Post Agent instructions.',
+    'Vision beliefs: 1-Invisible, 2-Conversation, 3-BPS model, 4-Solvable, 5-People trying.',
+    'Hook, body, bridge, CTA, 3-5 hashtags at end. 150-200 words. No product descriptions.',
+  ].join('\n');
+
+  g('brief-output').textContent = lines;
+  goTo('screen-copy', 2);
+}
+
+function copyBrief(){
+  const text = g('brief-output').textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const badge = g('copied-badge');
+    badge.classList.add('show');
+    setTimeout(()=> badge.classList.remove('show'), 2500);
+  });
+}
+
+async function sendEmail(){
+  const post1 = v('approved1');
+  const post2 = v('approved2');
+  const email = v('email');
+  const weekof = v('weekof');
+  const meta1 = v('meta1');
+  const meta2 = v('meta2');
+
+  if(!post1 || !post2){ alert('Paste both approved posts before sending.'); return; }
+  if(!email){ alert('Go back and add your email address.'); return; }
+
+  g('send-btn').disabled = true;
+  g('send-status').style.display = 'flex';
+  g('send-dot').className = 'dot spin';
+  g('send-text').textContent = 'Sending...';
+
+  const divider = '━'.repeat(44);
+  const body = [
+    'AugMend LinkedIn Posts — Week of ' + weekof,
+    '', divider,
+    'POST 1 — MONDAY',
+    divider, '',
+    post1,
+    meta1 ? '\n' + meta1 : '',
+    '', divider,
+    'POST 2 — THURSDAY',
+    divider, '',
+    post2,
+    meta2 ? '\n' + meta2 : '',
+    '', divider,
+    'After 7 days: log impressions, engagement rate, reactions, comments, and shares from LinkedIn Analytics into next week\'s brief.',
+  ].join('\n');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are an email sending assistant. Use the Gmail MCP tool to send emails exactly as instructed. Do not modify the content.',
+        messages: [{ role: 'user', content: 'Send an email to ' + email + ' with subject "AugMend LinkedIn — Week of ' + weekof + '" and this exact body:\n\n' + body }],
+        mcp_servers: [{ type: 'url', url: 'https://gmail.mcp.claude.com/mcp', name: 'gmail' }]
+      })
+    });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    g('done1').textContent = post1;
+    g('done2').textContent = post2;
+    g('done-badge').textContent = 'Sent to ' + email;
+    goTo('screen-done', 4);
+  } catch(e){
+    g('send-dot').className = 'dot err';
+    g('send-text').textContent = 'Send failed — ' + e.message;
+    g('send-btn').disabled = false;
+  }
+}
+
+function reset(){
+  g('send-status').style.display = 'none';
+  g('send-btn').disabled = false;
+  g('approved1').value = '';
+  g('approved2').value = '';
+  goTo('screen-brief', 1);
+}
+</script>
+</body>
+</html>
